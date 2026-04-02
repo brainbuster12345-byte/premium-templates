@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaPulse — Accelerate Your Workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #111118;
+  --bg-card: #16161f;
+  --bg-card-hover: #1c1c28;
+  --border: #2a2a3a;
+  --border-light: #333346;
+  --text-primary: #f0f0f5;
+  --text-secondary: #9999b3;
+  --text-muted: #666680;
+  --accent-start: #8b5cf6;
+  --accent-mid: #7c3aed;
+  --accent-end: #3b82f6;
+  --gradient: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+  --gradient-hover: linear-gradient(135deg, #9d6ff7, #4d94ff);
+  --gradient-subtle: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(59,130,246,0.12));
+  --shadow-lg: 0 25px 50px -12px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 60px rgba(139,92,246,0.15);
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Utility */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.section-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  background: var(--gradient-subtle); color: var(--accent-start);
+  padding: 6px 16px; border-radius: 100px;
+  border: 1px solid rgba(139,92,246,0.2);
+}
+.section-title {
+  font-size: clamp(2rem, 5vw, 3rem); font-weight: 800;
+  line-height: 1.15; letter-spacing: -0.03em; margin-top: 16px;
+}
+.section-subtitle {
+  font-size: 1.1rem; color: var(--text-secondary); max-width: 560px;
+  margin-top: 16px; line-height: 1.7;
+}
+
+/* Reveal animations */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ====== NAV ====== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 16px 0;
+  background: rgba(10,10,15,0.7);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: padding 0.3s, background 0.3s;
+}
+nav.scrolled { padding: 10px 0; background: rgba(10,10,15,0.92); }
+.nav-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-size: 1.3rem; font-weight: 800; letter-spacing: -0.03em;
+  background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a {
+  color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text-primary); }
+.nav-cta {
+  background: var(--gradient); color: #fff; border: none; padding: 10px 24px;
+  border-radius: 100px; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s; font-family: inherit;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(139,92,246,0.35); }
+
+.mobile-toggle { display: none; background: none; border: none; cursor: pointer; padding: 4px; }
+.mobile-toggle span {
+  display: block; width: 22px; height: 2px; background: var(--text-primary);
+  margin: 5px 0; transition: 0.3s; border-radius: 2px;
+}
+
+/* ====== HERO ====== */
+.hero {
+  padding: 160px 0 100px;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+.hero::before {
+  content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+  width: 800px; height: 800px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, rgba(59,130,246,0.04) 40%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  padding: 6px 16px 6px 8px; border-radius: 100px; font-size: 0.825rem;
+  color: var(--text-secondary); margin-bottom: 28px;
+}
+.hero-badge-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.5);
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 900;
+  line-height: 1.08; letter-spacing: -0.04em;
+  max-width: 800px; margin: 0 auto;
+}
+.hero h1 .gradient-text {
+  background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p {
+  font-size: clamp(1rem, 2vw, 1.25rem); color: var(--text-secondary);
+  max-width: 580px; margin: 24px auto 0; line-height: 1.7;
+}
+.hero-actions {
+  display: flex; gap: 16px; justify-content: center; margin-top: 40px;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--gradient); color: #fff; border: none;
+  padding: 16px 36px; border-radius: 100px; font-size: 1rem; font-weight: 600;
+  cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+  text-decoration: none; font-family: inherit;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(139,92,246,0.4); }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border);
+  padding: 16px 36px; border-radius: 100px; font-size: 1rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; text-decoration: none; font-family: inherit;
+}
+.btn-secondary:hover { background: var(--bg-card-hover); border-color: var(--border-light); }
+
+/* CSS-only mockup */
+.hero-mockup {
+  margin-top: 72px; position: relative; max-width: 900px; margin-left: auto; margin-right: auto;
+}
+.mockup-window {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); overflow: hidden;
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+}
+.mockup-titlebar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 18px; background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid var(--border);
+}
+.mockup-dot { width: 12px; height: 12px; border-radius: 50%; }
+.mockup-dot.r { background: #ff5f57; }
+.mockup-dot.y { background: #febc2e; }
+.mockup-dot.g { background: #28c840; }
+.mockup-body { padding: 24px; display: grid; grid-template-columns: 200px 1fr; gap: 20px; min-height: 320px; }
+.mockup-sidebar {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.mockup-sidebar-item {
+  height: 12px; border-radius: 6px; background: rgba(255,255,255,0.04);
+}
+.mockup-sidebar-item.active { background: var(--gradient-subtle); border: 1px solid rgba(139,92,246,0.15); }
+.mockup-content { display: flex; flex-direction: column; gap: 16px; }
+.mockup-chart {
+  display: flex; align-items: flex-end; gap: 6px; height: 120px; padding: 16px;
+  background: rgba(255,255,255,0.02); border-radius: var(--radius); border: 1px solid var(--border);
+}
+.mockup-bar {
+  flex: 1; border-radius: 4px 4px 0 0;
+  background: var(--gradient); opacity: 0.6;
+  animation: barPulse 3s ease-in-out infinite alternate;
+}
+@keyframes barPulse { 0% { opacity: 0.4; } 100% { opacity: 0.8; } }
+.mockup-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.mockup-stat {
+  padding: 16px; border-radius: var(--radius);
+  background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+}
+.mockup-stat-line { height: 8px; width: 60%; border-radius: 4px; background: rgba(255,255,255,0.06); margin-bottom: 10px; }
+.mockup-stat-value { height: 16px; width: 40%; border-radius: 4px; background: var(--gradient); opacity: 0.7; }
+
+/* ====== LOGOS / SOCIAL PROOF ====== */
+.social-proof {
+  padding: 80px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.social-proof p {
+  text-align: center; font-size: 0.85rem; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 32px;
+}
+.logo-strip {
+  display: flex; justify-content: center; align-items: center;
+  gap: 48px; flex-wrap: wrap; opacity: 0.35;
+}
+.logo-placeholder {
+  font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+/* ====== FEATURES ====== */
+.features { padding: 120px 0; }
+.features-header { text-align: center; margin-bottom: 64px; }
+.features-header .section-subtitle { margin-left: auto; margin-right: auto; }
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.feature-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 36px 28px;
+  transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+  position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--gradient); opacity: 0; transition: opacity 0.35s;
+}
+.feature-card:hover { border-color: var(--border-light); transform: translateY(-4px); }
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 52px; height: 52px; border-radius: var(--radius);
+  background: var(--gradient-subtle); border: 1px solid rgba(139,92,246,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; margin-bottom: 20px;
+}
+.feature-card h3 {
+  font-size: 1.15rem; font-weight: 700; margin-bottom: 10px;
+  letter-spacing: -0.02em;
+}
+.feature-card p { color: var(--text-secondary); font-size: 0.925rem; line-height: 1.7; }
+
+/* ====== PRICING ====== */
+.pricing { padding: 120px 0; }
+.pricing-header { text-align: center; margin-bottom: 64px; }
+.pricing-header .section-subtitle { margin-left: auto; margin-right: auto; }
+.pricing-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  margin-top: 28px; font-size: 0.9rem;
+}
+.pricing-toggle span { color: var(--text-secondary); font-weight: 500; }
+.pricing-toggle span.active { color: var(--text-primary); }
+.toggle-switch {
+  width: 52px; height: 28px; background: var(--bg-card);
+  border: 1px solid var(--border); border-radius: 100px;
+  cursor: pointer; position: relative; transition: background 0.3s;
+}
+.toggle-switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--gradient); transition: transform 0.3s;
+}
+.toggle-switch.annual::after { transform: translateX(24px); }
+.save-badge {
+  background: rgba(34,197,94,0.12); color: #22c55e; font-size: 0.75rem;
+  font-weight: 700; padding: 3px 10px; border-radius: 100px;
+}
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+.pricing-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 40px 32px;
+  transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+  position: relative;
+}
+.pricing-card.featured {
+  border-color: rgba(139,92,246,0.35);
+  box-shadow: var(--shadow-glow);
+  transform: scale(1.03);
+}
+.pricing-card.featured::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--gradient);
+}
+.pricing-card:hover { border-color: var(--border-light); }
+.pricing-popular {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--gradient); color: #fff; font-size: 0.75rem;
+  font-weight: 700; padding: 4px 16px; border-radius: 100px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.pricing-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+.pricing-card .tier-desc { color: var(--text-muted); font-size: 0.875rem; margin-bottom: 24px; }
+.pricing-amount { display: flex; align-items: baseline; gap: 4px; margin-bottom: 28px; }
+.pricing-amount .currency { font-size: 1.5rem; font-weight: 700; color: var(--text-secondary); }
+.pricing-amount .amount { font-size: 3.5rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+.pricing-amount .period { color: var(--text-muted); font-size: 0.9rem; }
+.pricing-features { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+.pricing-features li {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.9rem; color: var(--text-secondary);
+}
+.pricing-features .check { color: #22c55e; font-weight: 700; font-size: 1rem; }
+.pricing-features .dash { color: var(--text-muted); font-size: 1rem; }
+.pricing-features .strikethrough { text-decoration: line-through; opacity: 0.5; }
+.pricing-btn {
+  display: block; width: 100%; padding: 14px; text-align: center;
+  border-radius: 100px; font-size: 0.95rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; font-family: inherit;
+  text-decoration: none;
+}
+.pricing-btn.primary { background: var(--gradient); color: #fff; border: none; }
+.pricing-btn.primary:hover { box-shadow: 0 8px 24px rgba(139,92,246,0.35); transform: translateY(-1px); }
+.pricing-btn.outline { background: transparent; color: var(--text-primary); border: 1px solid var(--border); }
+.pricing-btn.outline:hover { border-color: var(--border-light); background: var(--bg-card-hover); }
+
+/* ====== TESTIMONIALS ====== */
+.testimonials { padding: 120px 0; }
+.testimonials-header { text-align: center; margin-bottom: 64px; }
+.testimonials-header .section-subtitle { margin-left: auto; margin-right: auto; }
+.testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.testimonial-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 32px 28px;
+  transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+.testimonial-card:hover { border-color: var(--border-light); transform: translateY(-3px); }
+.testimonial-stars { color: #facc15; font-size: 0.9rem; margin-bottom: 16px; letter-spacing: 2px; }
+.testimonial-card blockquote {
+  font-size: 0.95rem; line-height: 1.75; color: var(--text-secondary);
+  margin-bottom: 24px; font-style: normal;
+}
+.testimonial-author { display: flex; align-items: center; gap: 12px; }
+.testimonial-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--gradient); display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem; color: #fff; flex-shrink: 0;
+}
+.testimonial-name { font-weight: 600; font-size: 0.9rem; }
+.testimonial-role { color: var(--text-muted); font-size: 0.8rem; }
+
+/* ====== FAQ ====== */
+.faq { padding: 120px 0; }
+.faq-header { text-align: center; margin-bottom: 64px; }
+.faq-header .section-subtitle { margin-left: auto; margin-right: auto; }
+.faq-list { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.faq-item {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  transition: border-color 0.3s;
+}
+.faq-item:hover { border-color: var(--border-light); }
+.faq-question {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px; cursor: pointer; user-select: none;
+  font-size: 0.975rem; font-weight: 600; gap: 16px;
+}
+.faq-question:hover { color: var(--accent-start); }
+.faq-chevron {
+  width: 20px; height: 20px; flex-shrink: 0;
+  transition: transform 0.3s;
+  color: var(--text-muted);
+}
+.faq-item.open .faq-chevron { transform: rotate(180deg); color: var(--accent-start); }
+.faq-answer {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.16,1,0.3,1), padding 0.3s;
+}
+.faq-item.open .faq-answer { max-height: 300px; }
+.faq-answer-inner {
+  padding: 0 24px 20px; color: var(--text-secondary);
+  font-size: 0.9rem; line-height: 1.75;
+}
+
+/* ====== CTA SECTION ====== */
+.cta-section {
+  padding: 120px 0; text-align: center;
+  position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(139,92,246,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cta-section h2 {
+  font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900;
+  letter-spacing: -0.03em; line-height: 1.15;
+  max-width: 600px; margin: 0 auto;
+}
+.cta-section p {
+  color: var(--text-secondary); font-size: 1.1rem;
+  max-width: 480px; margin: 20px auto 0;
+}
+.cta-section .btn-primary { margin-top: 36px; }
+
+/* ====== FOOTER ====== */
+footer {
+  padding: 80px 0 40px;
+  border-top: 1px solid var(--border);
+}
+.footer-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px;
+  margin-bottom: 60px;
+}
+.footer-brand .nav-logo { font-size: 1.4rem; display: inline-block; margin-bottom: 12px; }
+.footer-brand p { color: var(--text-muted); font-size: 0.875rem; max-width: 280px; line-height: 1.7; }
+.footer-col h4 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); margin-bottom: 16px; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-col a { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+.footer-col a:hover { color: var(--text-primary); }
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 32px; border-top: 1px solid var(--border);
+  flex-wrap: wrap; gap: 16px;
+}
+.footer-bottom p { color: var(--text-muted); font-size: 0.8rem; }
+.footer-socials { display: flex; gap: 16px; }
+.footer-socials a { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+.footer-socials a:hover { color: var(--text-primary); }
+
+/* ====== RESPONSIVE ====== */
+@media (max-width: 1024px) {
+  .features-grid, .pricing-grid, .testimonials-grid { grid-template-columns: 1fr 1fr; }
+  .pricing-card.featured { transform: scale(1); }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .mobile-toggle { display: block; }
+  .hero { padding: 130px 0 70px; }
+  .hero-mockup { margin-top: 48px; }
+  .mockup-body { grid-template-columns: 1fr; }
+  .mockup-sidebar { display: none; }
+  .mockup-stats { grid-template-columns: 1fr 1fr; }
+  .features-grid, .pricing-grid, .testimonials-grid { grid-template-columns: 1fr; }
+  .pricing-card.featured { order: -1; }
+  .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+  .social-proof { padding: 60px 0; }
+  .logo-strip { gap: 28px; }
+}
+@media (max-width: 480px) {
+  .container { padding: 0 16px; }
+  .hero-actions { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+  .mockup-stats { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">NovaPulse</div>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#testimonials">Testimonials</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <button class="nav-cta" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Get Started</button>
+    <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge reveal">
+      <span class="hero-badge-dot"></span>
+      Now in public beta — v2.0 just launched
+    </div>
+    <h1 class="reveal reveal-delay-1">Ship faster with<br><span class="gradient-text">intelligent automation</span></h1>
+    <p class="reveal reveal-delay-2">NovaPulse streamlines your entire development pipeline — from code review to deployment — so your team can focus on what matters: building great products.</p>
+    <div class="hero-actions reveal reveal-delay-3">
+      <a href="#pricing" class="btn-primary">Start Free Trial →</a>
+      <a href="#features" class="btn-secondary">See How It Works</a>
+    </div>
+    <div class="hero-mockup reveal reveal-delay-3">
+      <div class="mockup-window">
+        <div class="mockup-titlebar">
+          <div class="mockup-dot r"></div>
+          <div class="mockup-dot y"></div>
+          <div class="mockup-dot g"></div>
+        </div>
+        <div class="mockup-body">
+          <div class="mockup-sidebar">
+            <div class="mockup-sidebar-item active" style="width:80%"></div>
+            <div class="mockup-sidebar-item" style="width:60%"></div>
+            <div class="mockup-sidebar-item" style="width:90%"></div>
+            <div class="mockup-sidebar-item" style="width:45%"></div>
+            <div class="mockup-sidebar-item" style="width:70%"></div>
+            <div class="mockup-sidebar-item" style="width:55%"></div>
+          </div>
+          <div class="mockup-content">
+            <div class="mockup-chart">
+              <div class="mockup-bar" style="height:35%"></div>
+              <div class="mockup-bar" style="height:55%"></div>
+              <div class="mockup-bar" style="height:45%"></div>
+              <div class="mockup-bar" style="height:70%"></div>
+              <div class="mockup-bar" style="height:60%"></div>
+              <div class="mockup-bar" style="height:85%"></div>
+              <div class="mockup-bar" style="height:75%"></div>
+              <div class="mockup-bar" style="height:90%"></div>
+              <div class="mockup-bar" style="height:65%"></div>
+              <div class="mockup-bar" style="height:95%"></div>
+            </div>
+            <div class="mockup-stats">
+              <div class="mockup-stat"><div class="mockup-stat-line"></div><div class="mockup-stat-value"></div></div>
+              <div class="mockup-stat"><div class="mockup-stat-line" style="width:45%"></div><div class="mockup-stat-value" style="width:55%"></div></div>
+              <div class="mockup-stat"><div class="mockup-stat-line" style="width:70%"></div><div class="mockup-stat-value" style="width:35%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section class="social-proof">
+  <div class="container reveal">
+    <p>Trusted by forward-thinking teams worldwide</p>
+    <div class="logo-strip">
+      <span class="logo-placeholder">Stripe</span>
+      <span class="logo-placeholder">Vercel</span>
+      <span class="logo-placeholder">Linear</span>
+      <span class="logo-placeholder">Notion</span>
+      <span class="logo-placeholder">Figma</span>
+      <span class="logo-placeholder">Loom</span>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="features-header">
+      <div class="section-label reveal">✦ Capabilities</div>
+      <h2 class="section-title reveal">Everything you need to ship with confidence</h2>
+      <p class="section-subtitle reveal">Powerful tools designed to eliminate bottlenecks and accelerate every stage of your workflow.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Deployments</h3>
+        <p>Push to production in seconds with zero-downtime deployments. Roll back instantly if anything goes wrong.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">🔍</div>
+        <h3>Smart Code Review</h3>
+        <p>AI-powered reviews catch bugs, suggest improvements, and enforce your team's coding standards automatically.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon">📊</div>
+        <h3>Real-time Analytics</h3>
+        <p>Monitor performance, track errors, and understand user behavior with dashboards that update in real-time.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">🔒</div>
+        <h3>Enterprise Security</h3>
+        <p>SOC 2 compliant with end-to-end encryption, SSO integration, and granular role-based access controls.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">🔗</div>
+        <h3>Seamless Integrations</h3>
+        <p>Connect with GitHub, GitLab, Slack, Jira, and 50+ tools your team already relies on every day.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon">🤖</div>
+        <h3>Workflow Automation</h3>
+        <p>Build custom pipelines with a visual editor. Automate testing, staging, and release processes effortlessly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="pricing-header">
+      <div class="section-label reveal">✦ Pricing</div>
+      <h2 class="section-title reveal">Simple, transparent pricing</h2>
+      <p class="section-subtitle reveal">Start free. Scale when you're ready. No hidden fees, no surprises.</p>
+      <div class="pricing-toggle reveal">
+        <span class="active" id="monthlyLabel">Monthly</span>
+        <div class="toggle-switch" id="pricingToggle" role="button" tabindex="0"></div>
+        <span id="annualLabel">Annual</span>
+        <span class="save-badge">Save 20%</span>
+      </div>
+    </div>
+    <div class="pricing-grid">
+      <!-- Starter -->
+      <div class="pricing-card reveal reveal-delay-1">
+        <h3>Starter</h3>
+        <p class="tier-desc">For individual developers and small projects</p>
+        <div class="pricing-amount">
+          <span class="currency">$</span>
+          <span class="amount" data-monthly="0" data-annual="0">0</span>
+          <span class="period">/ month</span>
+        </div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Up to 3 projects</li>
+          <li><span class="check">✓</span> 1,000 build minutes / mo</li>
+          <li><span class="check">✓</span> Community support</li>
+          <li><span class="check">✓</span> Basic analytics</li>
+          <li><span class="dash">—</span> <span class="strikethrough">Custom domains</span></li>
+          <li><span class="dash">—</span> <span class="strikethrough">Team collaboration</span></li>
+        </ul>
+        <a href="#" class="pricing-btn outline">Get Started Free</a>
+      </div>
+      <!-- Pro -->
+      <div class="pricing-card featured reveal reveal-delay-2">
+        <span class="pricing-popular">Most Popular</span>
+        <h3>Pro</h3>
+        <p class="tier-desc">For growing teams shipping serious products</p>
+        <div class="pricing-amount">
+          <span class="currency">$</span>
+          <span class="amount" data-monthly="49" data-annual="39">49</span>
+          <span class="period">/ month</span>
+        </div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Unlimited projects</li>
+          <li><span class="check">✓</span> 10,000 build minutes / mo</li>
+          <li><span class="check">✓</span> Priority email support</li>
+          <li><span class="check">✓</span> Advanced analytics</li>
+          <li><span class="check">✓</span> Custom domains & SSL</li>
+          <li><span class="check">✓</span> Up to 10 team members</li>
+        </ul>
+        <a href="#" class="pricing-btn primary">Start 14-Day Trial</a>
+      </div>
+      <!-- Enterprise -->
+      <div class="pricing-card reveal reveal-delay-3">
+        <h3>Enterprise</h3>
+        <p class="tier-desc">For organizations with advanced requirements</p>
+        <div class="pricing-amount">
+          <span class="currency">$</span>
+          <span class="amount" data-monthly="199" data-annual="159">199</span>
+          <span class="period">/ month</span>
+        </div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Everything in Pro</li>
+          <li><span class="check">✓</span> Unlimited build minutes</li>
+          <li><span class="check">✓</span> Dedicated account manager</li>
+          <li><span class="check">✓</span> Custom SLA & uptime guarantee</li>
+          <li><span class="check">✓</span> SSO & SAML integration</li>
+          <li><span class="check">✓</span> Unlimited team members</li>
+        </ul>
+        <a href="#" class="pricing-btn outline">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="container">
+    <div class="testimonials-header">
+      <div class="section-label reveal">✦ Testimonials</div>
+      <h2 class="section-title reveal">Loved by engineering teams</h2>
+      <p class="section-subtitle reveal">Don't just take our word for it — hear from teams that ship faster with NovaPulse.</p>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal reveal-delay-1">
+        <div class="testimonial-stars">★★★★★</div>
+        <blockquote>"NovaPulse cut our deployment time from 45 minutes to under 30 seconds. The smart code review alone has caught dozens of production bugs before they shipped."</blockquote>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">SK</div>
+          <div>
+            <div class="testimonial-name">Sarah Kim</div>
+            <div class="testimonial-role">VP of Engineering, Stackline</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="testimonial-stars">★★★★★</div>
+        <blockquote>"We evaluated six different platforms. NovaPulse was the only one that handled our monorepo without breaking a sweat. The integrations are genuinely seamless."</blockquote>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">MR</div>
+          <div>
+            <div class="testimonial-name">Marcus Rivera</div>
+            <div class="testimonial-role">CTO, Forge Analytics</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-3">
+        <div class="testimonial-stars">★★★★★</div>
+        <blockquote>"The workflow automation is a game-changer. What used to take our DevOps team hours now runs on autopilot. We've redeployed that time to actual product work."</blockquote>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">JL</div>
+          <div>
+            <div class="testimonial-name">Jessica Liu</div>
+            <div class="testimonial-role">Head of Platform, Meridian Health</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="faq-header">
+      <div class="section-label reveal">✦ FAQ</div>
+      <h2 class="section-title reveal">Frequently asked questions</h2>
+      <p class="section-subtitle reveal">Everything you need to know about NovaPulse. Can't find your answer? Reach out to our team.</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <div class="faq-question">How does the 14-day free trial work?
+          <svg class="faq-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">No credit card required. Sign up, connect your repository, and you'll have full access to every Pro feature for 14 days. At the end of your trial, you can choose a plan or continue with the free Starter tier.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">Can I switch plans at any time?
+          <svg class="faq-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Absolutely. Upgrade, downgrade, or cancel whenever you want. When you upgrade, you'll be prorated for the remainder of your billing cycle. Downgrades take effect at the start of your next billing period.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">What happens if I exceed my build minutes?
+          <svg class="faq-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">We'll notify you at 80% and 100% usage. You can purchase additional build minutes at $0.008/minute, or upgrade to a higher tier. Your builds will never be silently paused — we'll always give you a heads-up first.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">Do you support self-hosted or on-premise deployments?
+          <svg class="faq-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Yes — Enterprise plans include a self-hosted option that runs on your own infrastructure. We support Kubernetes, Docker Compose, and bare-metal deployments. Contact our sales team for a custom deployment guide.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">How does NovaPulse handle security and compliance?
+          <svg class="faq-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">We're SOC 2 Type II certified and GDPR compliant. All data is encrypted at rest and in transit. Enterprise customers get additional controls including audit logs, IP allowlisting, and custom data residency options.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-question">What integrations do you support?
+          <svg class="faq-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">We integrate with GitHub, GitLab, Bitbucket, Slack, Discord, Jira, Linear, PagerDuty, Datadog, and 40+ more tools. We also offer a REST API and webhooks for custom integrations. If something's missing, let us know — we ship new integrations monthly.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="section-label reveal">✦ Get Started</div>
+    <h2 class="reveal">Ready to supercharge<br>your workflow?</h2>
+    <p class="reveal">Join 2,000+ teams already shipping faster with NovaPulse. No credit card required.</p>
+    <a href="#pricing" class="btn-primary reveal">Start Your Free Trial →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">NovaPulse</div>
+        <p>Intelligent automation for modern development teams. Ship faster, break less, sleep more.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#">Features</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Integrations</a></li>
+          <li><a href="#">Changelog</a></li>
+          <li><a href="#">Roadmap</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Status</a></li>
+          <li><a href="#">Community</a></li>
+          <li><a href="#">Support</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 NovaPulse, Inc. All rights reserved.</p>
+      <div class="footer-socials">
+        <a href="#">Twitter</a>
+        <a href="#">GitHub</a>
+        <a href="#">LinkedIn</a>
+        <a href="#">Discord</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Navbar scroll
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+// FAQ accordion
+document.querySelectorAll('.faq-question').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  });
+});
+
+// Pricing toggle
+const toggle = document.getElementById('pricingToggle');
+const monthlyLabel = document.getElementById('monthlyLabel');
+const annualLabel = document.getElementById('annualLabel');
+let isAnnual = false;
+
+toggle.addEventListener('click', () => {
+  isAnnual = !isAnnual;
+  toggle.classList.toggle('annual', isAnnual);
+  monthlyLabel.classList.toggle('active', !isAnnual);
+  annualLabel.classList.toggle('active', isAnnual);
+  document.querySelectorAll('.pricing-amount .amount').forEach(el => {
+    el.textContent = isAnnual ? el.dataset.annual : el.dataset.monthly;
+  });
+});
+toggle.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle.click(); } });
+
+// Mobile menu
+const mobileToggle = document.getElementById('mobileToggle');
+mobileToggle.addEventListener('click', () => {
+  const links = document.querySelector('.nav-links');
+  const isOpen = links.style.display === 'flex';
+  links.style.display = isOpen ? 'none' : 'flex';
+  links.style.flexDirection = 'column';
+  links.style.position = 'absolute';
+  links.style.top = '100%';
+  links.style.left = '0';
+  links.style.right = '0';
+  links.style.background = 'rgba(10,10,15,0.97)';
+  links.style.padding = '20px 24px';
+  links.style.gap = '16px';
+  links.style.borderBottom = '1px solid #2a2a3a';
+  if (isOpen) links.removeAttribute('style');
+});
+</script>
+</body>
+</html>

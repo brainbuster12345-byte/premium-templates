@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Volta — Digital Experiences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  :root{--accent:#FF6B35;--black:#0a0a0a;--white:#ffffff;--gray-100:#f7f7f7;--gray-200:#e8e8e8;--gray-400:#999;--gray-600:#666;--gray-800:#333;--font:'Space Grotesk',sans-serif;--header-h:80px}
+  html{scroll-behavior:smooth;font-size:16px}
+  body{font-family:var(--font);color:var(--black);background:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .container{max-width:1200px;margin:0 auto;padding:0 40px}
+
+  /* ─── HEADER ─── */
+  header{position:fixed;top:0;left:0;width:100%;height:var(--header-h);z-index:1000;transition:background .4s,box-shadow .4s,backdrop-filter .4s}
+  header.scrolled{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--gray-200)}
+  header .container{display:flex;align-items:center;justify-content:space-between;height:100%}
+  .logo{font-weight:700;font-size:1.25rem;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  nav{display:flex;gap:36px;align-items:center}
+  nav a{font-size:.875rem;font-weight:500;letter-spacing:.02em;position:relative;transition:color .3s}
+  nav a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--accent);transition:width .3s}
+  nav a:hover{color:var(--accent)}
+  nav a:hover::after{width:100%}
+  .nav-cta{background:var(--black);color:var(--white)!important;padding:10px 24px;border-radius:100px;font-size:.8125rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;transition:background .3s,transform .2s}
+  .nav-cta::after{display:none!important}
+  .nav-cta:hover{background:var(--accent);transform:translateY(-1px)}
+  .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;z-index:1001}
+  .hamburger span{width:24px;height:2px;background:var(--black);transition:transform .3s,opacity .3s}
+  .mobile-menu{display:none;position:fixed;inset:0;background:var(--white);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:32px;opacity:0;pointer-events:none;transition:opacity .4s}
+  .mobile-menu.open{display:flex;opacity:1;pointer-events:all}
+  .mobile-menu a{font-size:1.5rem;font-weight:600}
+
+  /* ─── HERO ─── */
+  .hero{min-height:100vh;display:flex;align-items:center;padding-top:var(--header-h);position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:-20%;right:-10%;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,53,.08) 0%,transparent 70%);pointer-events:none}
+  .hero-content{max-width:900px}
+  .hero-label{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:24px;opacity:0;transform:translateY(20px)}
+  .hero h1{font-size:clamp(2.75rem,7vw,5.5rem);font-weight:700;line-height:1.05;letter-spacing:-.03em;margin-bottom:32px;opacity:0;transform:translateY(30px)}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero-sub{font-size:clamp(1rem,1.5vw,1.25rem);color:var(--gray-600);max-width:520px;line-height:1.7;margin-bottom:48px;opacity:0;transform:translateY(20px)}
+  .hero-cta{display:inline-flex;align-items:center;gap:12px;background:var(--black);color:var(--white);padding:16px 40px;border-radius:100px;font-weight:600;font-size:.9375rem;letter-spacing:.02em;transition:background .3s,transform .2s,box-shadow .3s;opacity:0;transform:translateY(20px)}
+  .hero-cta:hover{background:var(--accent);transform:translateY(-2px)!important;box-shadow:0 12px 40px rgba(255,107,53,.3)}
+  .hero-cta svg{width:16px;height:16px;transition:transform .3s}
+  .hero-cta:hover svg{transform:translateX(4px)}
+  .hero-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeInUp .8s 1.6s forwards}
+  .hero-scroll span{font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-400)}
+  .scroll-line{width:1px;height:48px;background:var(--gray-200);position:relative;overflow:hidden}
+  .scroll-line::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:50%;background:var(--accent);animation:scrollDown 2s infinite}
+  @keyframes scrollDown{0%{top:-50%}100%{top:150%}}
+  @keyframes fadeInUp{to{opacity:1;transform:translateY(0) translateX(-50%)}}
+
+  /* ─── SECTIONS ─── */
+  section{padding:120px 0}
+  .section-label{font-size:.6875rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+  .section-title{font-size:clamp(2rem,4vw,3.25rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:20px}
+  .section-desc{font-size:1.0625rem;color:var(--gray-600);max-width:480px;line-height:1.7}
+
+  /* ─── WORK ─── */
+  .work-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:64px;flex-wrap:wrap;gap:24px}
+  .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .project-card{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;cursor:pointer}
+  .project-card .bg{position:absolute;inset:0;transition:transform .6s cubic-bezier(.23,1,.32,1)}
+  .project-card:nth-child(1) .bg{background:linear-gradient(135deg,#667eea,#764ba2)}
+  .project-card:nth-child(2) .bg{background:linear-gradient(135deg,#f093fb,#f5576c)}
+  .project-card:nth-child(3) .bg{background:linear-gradient(135deg,#4facfe,#00f2fe)}
+  .project-card:nth-child(4) .bg{background:linear-gradient(135deg,#43e97b,#38f9d7)}
+  .project-card:nth-child(5) .bg{background:linear-gradient(135deg,#fa709a,#fee140)}
+  .project-card:nth-child(6) .bg{background:linear-gradient(135deg,#a18cd1,#fbc2eb)}
+  .project-card:hover .bg{transform:scale(1.08)}
+  .project-overlay{position:absolute;inset:0;background:rgba(10,10,10,.0);display:flex;align-items:flex-end;padding:28px;transition:background .4s}
+  .project-card:hover .project-overlay{background:rgba(10,10,10,.55)}
+  .project-info{transform:translateY(12px);opacity:0;transition:all .4s .05s}
+  .project-card:hover .project-info{transform:translateY(0);opacity:1}
+  .project-info h3{color:var(--white);font-size:1.25rem;font-weight:600;margin-bottom:4px}
+  .project-info p{color:rgba(255,255,255,.7);font-size:.8125rem;font-weight:400;letter-spacing:.04em;text-transform:uppercase}
+
+  /* ─── SERVICES ─── */
+  .services{background:var(--gray-100)}
+  .services-header{text-align:center;margin-bottom:72px}
+  .services-header .section-desc{margin:0 auto}
+  .services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+  .service-card{background:var(--white);border-radius:16px;padding:40px 32px;transition:transform .3s,box-shadow .3s;border:1px solid transparent}
+  .service-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,.06);border-color:var(--gray-200)}
+  .service-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:28px;background:rgba(255,107,53,.08)}
+  .service-icon svg{width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .service-card h3{font-size:1.125rem;font-weight:600;margin-bottom:12px;letter-spacing:-.01em}
+  .service-card p{font-size:.9375rem;color:var(--gray-600);line-height:1.65}
+
+  /* ─── CLIENTS ─── */
+  .clients{text-align:center}
+  .clients .section-desc{margin:0 auto 64px}
+  .client-row{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:48px 64px}
+  .client-logo{font-size:1.125rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-400);transition:color .3s;user-select:none}
+  .client-logo:hover{color:var(--gray-800)}
+  .client-logo:nth-child(odd){letter-spacing:.12em}
+
+  /* ─── TEAM ─── */
+  .team{background:var(--gray-100)}
+  .team-header{text-align:center;margin-bottom:72px}
+  .team-header .section-desc{margin:0 auto}
+  .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  .team-card{text-align:center}
+  .team-avatar{width:200px;height:200px;border-radius:50%;margin:0 auto 28px;overflow:hidden}
+  .team-card:nth-child(1) .team-avatar{background:linear-gradient(135deg,#FF6B35,#ff9a76)}
+  .team-card:nth-child(2) .team-avatar{background:linear-gradient(135deg,#667eea,#764ba2)}
+  .team-card:nth-child(3) .team-avatar{background:linear-gradient(135deg,#43e97b,#38f9d7)}
+  .team-card h3{font-size:1.125rem;font-weight:600;margin-bottom:4px}
+  .team-card .role{font-size:.875rem;color:var(--accent);font-weight:500;letter-spacing:.04em}
+
+  /* ─── CONTACT ─── */
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+  .contact-info{padding-top:8px}
+  .contact-info .section-desc{margin-bottom:48px}
+  .contact-detail{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+  .contact-detail .icon{width:48px;height:48px;border-radius:12px;background:rgba(255,107,53,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .contact-detail .icon svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .contact-detail .label{font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:2px}
+  .contact-detail .value{font-weight:500;font-size:1rem}
+  .contact-form{display:flex;flex-direction:column;gap:20px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .contact-form input,.contact-form textarea{width:100%;padding:16px 20px;border:1px solid var(--gray-200);border-radius:12px;font-family:var(--font);font-size:.9375rem;background:var(--white);transition:border-color .3s,box-shadow .3s;outline:none}
+  .contact-form input:focus,.contact-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,107,53,.1)}
+  .contact-form textarea{resize:vertical;min-height:140px}
+  .contact-form input::placeholder,.contact-form textarea::placeholder{color:var(--gray-400)}
+  .form-submit{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--black);color:var(--white);padding:16px 40px;border-radius:100px;font-family:var(--font);font-weight:600;font-size:.9375rem;letter-spacing:.02em;border:none;cursor:pointer;transition:background .3s,transform .2s;align-self:flex-start}
+  .form-submit:hover{background:var(--accent);transform:translateY(-2px)}
+
+  /* ─── FOOTER ─── */
+  footer{border-top:1px solid var(--gray-200);padding:40px 0}
+  footer .container{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .footer-copy{font-size:.8125rem;color:var(--gray-400)}
+  .footer-links{display:flex;gap:28px}
+  .footer-links a{font-size:.8125rem;color:var(--gray-400);transition:color .3s}
+  .footer-links a:hover{color:var(--accent)}
+
+  /* ─── FADE-IN ─── */
+  .fade{opacity:0;transform:translateY(32px);transition:opacity .7s cubic-bezier(.23,1,.32,1),transform .7s cubic-bezier(.23,1,.32,1)}
+  .fade.visible{opacity:1;transform:translateY(0)}
+  .fade-delay-1{transition-delay:.1s}
+  .fade-delay-2{transition-delay:.2s}
+  .fade-delay-3{transition-delay:.3s}
+  .fade-delay-4{transition-delay:.35s}
+  .fade-delay-5{transition-delay:.4s}
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:1024px){
+    .work-grid{grid-template-columns:repeat(2,1fr)}
+    .services-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:768px){
+    .container{padding:0 24px}
+    section{padding:80px 0}
+    nav{display:none}
+    .hamburger{display:flex}
+    .work-grid{grid-template-columns:1fr}
+    .services-grid{grid-template-columns:1fr}
+    .team-grid{grid-template-columns:1fr;max-width:320px;margin:0 auto}
+    .contact-grid{grid-template-columns:1fr;gap:48px}
+    .form-row{grid-template-columns:1fr}
+    .work-header{flex-direction:column;align-items:flex-start}
+    .client-row{gap:32px 40px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header id="header">
+  <div class="container">
+    <a href="#" class="logo">Studio<span>Volta</span></a>
+    <nav>
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#team">Team</a>
+      <a href="#contact">Contact</a>
+      <a href="#contact" class="nav-cta">Start a Project</a>
+    </nav>
+    <div class="hamburger" id="hamburger" aria-label="Menu" role="button" tabindex="0">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</header>
+
+<!-- ─── MOBILE MENU ─── -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#work" class="mobile-link">Work</a>
+  <a href="#services" class="mobile-link">Services</a>
+  <a href="#team" class="mobile-link">Team</a>
+  <a href="#contact" class="mobile-link">Contact</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-label">Digital Studio — Est. 2019</div>
+      <h1>We build digital <em>experiences</em></h1>
+      <p class="hero-sub">We're a boutique studio crafting brands, products, and experiences that move people and drive business forward.</p>
+      <a href="#work" class="hero-cta">
+        View Our Work
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ─── WORK ─── -->
+<section id="work">
+  <div class="container">
+    <div class="work-header">
+      <div>
+        <div class="section-label fade">Selected Work</div>
+        <h2 class="section-title fade fade-delay-1">Projects we're proud of</h2>
+      </div>
+      <p class="section-desc fade fade-delay-2">A curated selection of recent work across brand, digital product, and web.</p>
+    </div>
+    <div class="work-grid">
+      <div class="project-card fade fade-delay-1"><div class="bg"></div><div class="project-overlay"><div class="project-info"><h3>Luminary App</h3><p>Product Design</p></div></div></div>
+      <div class="project-card fade fade-delay-2"><div class="bg"></div><div class="project-overlay"><div class="project-info"><h3>Meridian Rebrand</h3><p>Brand Identity</p></div></div></div>
+      <div class="project-card fade fade-delay-3"><div class="bg"></div><div class="project-overlay"><div class="project-info"><h3>Cloudbank Platform</h3><p>Web Development</p></div></div></div>
+      <div class="project-card fade fade-delay-2"><div class="bg"></div><div class="project-overlay"><div class="project-info"><h3>Verde Organics</h3><p>E-Commerce</p></div></div></div>
+      <div class="project-card fade fade-delay-3"><div class="bg"></div><div class="project-overlay"><div class="project-info"><h3>Nova Finance</h3><p>UI/UX Design</p></div></div></div>
+      <div class="project-card fade fade-delay-4"><div class="bg"></div><div class="project-overlay"><div class="project-info"><h3>Artisan Collective</h3><p>Creative Direction</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SERVICES ─── -->
+<section id="services" class="services">
+  <div class="container">
+    <div class="services-header">
+      <div class="section-label fade">What We Do</div>
+      <h2 class="section-title fade fade-delay-1">Services built for growth</h2>
+      <p class="section-desc fade fade-delay-2">End-to-end digital capabilities, from strategy through execution.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card fade fade-delay-1">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>Brand Strategy</h3>
+        <p>We define the soul of your brand — positioning, voice, and visual identity that resonates.</p>
+      </div>
+      <div class="service-card fade fade-delay-2">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+        </div>
+        <h3>Web Design</h3>
+        <p>Stunning, performant websites that convert. Every pixel intentional, every interaction considered.</p>
+      </div>
+      <div class="service-card fade fade-delay-3">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Product Design</h3>
+        <p>User-centered digital products from concept to launch. Research-driven, beautifully crafted.</p>
+      </div>
+      <div class="service-card fade fade-delay-4">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <h3>Development</h3>
+        <p>Clean, scalable code. Modern stacks, smooth animations, and bulletproof performance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CLIENTS ─── -->
+<section id="clients" class="clients">
+  <div class="container">
+    <div class="section-label fade">Trusted By</div>
+    <h2 class="section-title fade fade-delay-1">Companies we've worked with</h2>
+    <p class="section-desc fade fade-delay-2">Partnering with forward-thinking brands across industries.</p>
+    <div class="client-row fade fade-delay-3">
+      <div class="client-logo">Meridian</div>
+      <div class="client-logo">Cloudbank</div>
+      <div class="client-logo">Luminary</div>
+      <div class="client-logo">Verde</div>
+      <div class="client-logo">Nova</div>
+      <div class="client-logo">Arcform</div>
+      <div class="client-logo">Helios</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TEAM ─── -->
+<section id="team" class="team">
+  <div class="container">
+    <div class="team-header">
+      <div class="section-label fade">The Team</div>
+      <h2 class="section-title fade fade-delay-1">People behind the pixels</h2>
+      <p class="section-desc fade fade-delay-2">A small team with big ideas and a relentless attention to detail.</p>
+    </div>
+    <div class="team-grid">
+      <div class="team-card fade fade-delay-1">
+        <div class="team-avatar"></div>
+        <h3>Elena Voss</h3>
+        <p class="role">Creative Director</p>
+      </div>
+      <div class="team-card fade fade-delay-2">
+        <div class="team-avatar"></div>
+        <h3>Marcus Chen</h3>
+        <p class="role">Lead Developer</p>
+      </div>
+      <div class="team-card fade fade-delay-3">
+        <div class="team-avatar"></div>
+        <h3>Sofia Laurent</h3>
+        <p class="role">Brand Strategist</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CONTACT ─── -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="section-label fade">Get in Touch</div>
+        <h2 class="section-title fade fade-delay-1">Let's build something remarkable</h2>
+        <p class="section-desc fade fade-delay-2">Have a project in mind? We'd love to hear about it. Drop us a line and let's start the conversation.</p>
+        <div class="contact-detail fade fade-delay-3">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div><div class="label">Email</div><div class="value">hello@studiovolta.co</div></div>
+        </div>
+        <div class="contact-detail fade fade-delay-4">
+          <div class="icon">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div><div class="label">Phone</div><div class="value">+1 (555) 234-5678</div></div>
+        </div>
+      </div>
+      <form class="contact-form fade fade-delay-3" onsubmit="event.preventDefault();this.querySelector('.form-submit').textContent='Sent!';setTimeout(()=>this.querySelector('.form-submit').textContent='Send Message',2000)">
+        <div class="form-row">
+          <input type="text" placeholder="Your name" required>
+          <input type="email" placeholder="Email address" required>
+        </div>
+        <input type="text" placeholder="Subject">
+        <textarea placeholder="Tell us about your project..."></textarea>
+        <button type="submit" class="form-submit">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="container">
+    <p class="footer-copy">&copy; 2026 Studio Volta. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="#">Twitter</a>
+      <a href="#">Dribbble</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">Instagram</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Sticky header
+const header = document.getElementById('header');
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      header.classList.toggle('scrolled', window.scrollY > 40);
+      ticking = false;
+    });
+    ticking = true;
+  }
+});
+
+// Hero entrance
+window.addEventListener('load', () => {
+  const els = document.querySelectorAll('.hero-label, .hero h1, .hero-sub, .hero-cta');
+  els.forEach((el, i) => {
+    setTimeout(() => {
+      el.style.transition = 'opacity .8s cubic-bezier(.23,1,.32,1), transform .8s cubic-bezier(.23,1,.32,1)';
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    }, 200 + i * 150);
+  });
+});
+
+// Scroll fade-in
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.fade').forEach(el => observer.observe(el));
+
+// Mobile menu
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+  document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+});
+document.querySelectorAll('.mobile-link').forEach(a => {
+  a.addEventListener('click', () => {
+    mobileMenu.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+});
+</script>
+
+</body>
+</html>
